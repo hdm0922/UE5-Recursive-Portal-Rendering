@@ -70,26 +70,11 @@ Portal 너머 장면이 자연스럽게 보이려면 `Player -> Portal`의 상�
 
 이를 위해 Portal 반대 방향에 Virtual Portal을 가정하고, 소스 Portal과 타겟 Portal 사이의 위치 및 회전 변환을 계산했다.
 
-관련 코드:
-
-- `Source/PortalProjectUtility.cpp`
-  - `GetOppositeTransform`
-  - `GetTransformedLocation`
-  - `GetTransformedQuat`
-  - `GetRotationMatrix`
-
 ### Recursive Capture
 
 `APortal::captureSceneRecursive()`에서 매 프레임 필요한 카메라 Transform을 계산하고, 깊이별 Render Target과 머티리얼 파라미터를 갱신한다.
 
 최종 구현에서는 깊이 1, 2에 대해서만 Color Scene Capture를 수행하고, 깊이 3 이후는 Homography 행렬을 통해 기존 Render Target을 재사용한다.
-
-관련 코드:
-
-- `Source/Portal.cpp`
-  - `captureSceneRecursive`
-  - `BeginPlay`
-  - `Tick`
 
 ### Homography-Based Render Target Reuse
 
@@ -97,29 +82,11 @@ Portal 표면은 평면이므로, 화면에 투영된 내부 Portal 사각형과
 
 깊이 2 영역과 깊이 3 영역의 Screen UV 대응점을 구한 뒤 `H32`를 계산하고, 이를 누적해 `H42`, `H52`를 만들어 Material에 전달한다.
 
-관련 코드:
-
-- `Source/Portal.cpp`
-  - `H32`, `H42`, `H52` 계산 및 Material Parameter 전달
-- `Source/PortalProjectUtility.cpp`
-  - `ComputeHomography3x3`
-  - `ComputeNormalizationMatrix3x3`
-  - `ClipToScreenUV`
-
 ### Depth Masking
 
 Homography 기반 재사용은 픽셀의 화면 위치만으로 색상을 결정하기 때문에, Portal 내부의 재귀 영역이 장애물 뒤에 가려져야 하는 상황을 올바르게 처리하지 못할 수 있다.
 
 이를 보정하기 위해 `SceneColorSceneDepth`로 색상과 선형 깊이를 함께 기록하고, 별도의 Depth-only Capture를 사용해 Portal 평면의 Depth를 얻었다. Material에서는 각 재귀 깊이의 후보 색상이 실제로 출력 가능한지 Depth 값을 기준으로 판단한다.
-
-관련 코드:
-
-- `Source/Portal.cpp`
-  - `m_pPortalCamera_Scene_Depth1`
-  - `m_pPortalCamera_Scene_Depth2`
-  - `m_pPortalCamera_AllowOverwrite`
-  - `m_pPortalRenderTarget_AllowOverwrite_Depth1`
-  - `m_pPortalRenderTarget_AllowOverwrite_Depth2`
 
 ## Limitations
 
